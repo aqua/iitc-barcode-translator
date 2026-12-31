@@ -67,16 +67,19 @@ window.plugin.barcodeTranslator.startPendingLookups = function() {
 			barcode = barcode.toLowerCase();
 			console.log(barcode, 'is', result.given_name);
 			window.plugin.barcodeTranslator.barcodes[barcode] = result.given_name;
-			window.plugin.barcodeTranslator.onNewlyTranslatedBarcode(barcode, result.given_name);
 		});
+		window.plugin.barcodeTranslator.onNewlyTranslatedBarcodes();
 	}).fail(function(xhr, tstatus, thrown) {
 		console.log('error looking up barcodes:', xhr.responseJSON);
 	});
 };
 
-window.plugin.barcodeTranslator.onNewlyTranslatedBarcode = function(barcode, given_name) {
+window.plugin.barcodeTranslator.onNewlyTranslatedBarcodes = function() {
 	window.plugin.barcodeTranslator.updatePortalDetails();
 	window.plugin.barcodeTranslator.updatePlayerTracker();
+	window.plugin.barcodeTranslator.updatePublicChat();
+	window.plugin.barcodeTranslator.updateFactionChat();
+	window.plugin.barcodeTranslator.updateAlerts();
 };
 
 window.plugin.barcodeTranslator.onPortalDetailsUpdated = function() {
@@ -157,7 +160,7 @@ window.plugin.barcodeTranslator.updateChatSpan = function(elem) {
 	if (!t) {
 		return;
 	}
-	var given = window.plugin.barcodeTranslator[t];
+	var given = window.plugin.barcodeTranslator.barcodes[t.toLowerCase()];
 	if (given) {
 		$(this).text(given).attr('title', 'from barcode ' + t);
 	};
@@ -253,6 +256,13 @@ window.plugin.barcodeTranslator.onNicknameClicked = function(data) {
 	$.each(window.plugin.barcodeTranslator.barcodes, function(bc, given) {
 		if (data.nickname === given) {
 			data.nickname = bc;
+			// ctrl/cmd-click centers the map on the agent, if the player tracker
+			// plugin knows them; let its handler run, with the barcode name
+			var tracker = window.plugin.playerTracker;
+			if (data.event && (data.event.ctrlKey || data.event.metaKey) &&
+					tracker && tracker.findUser && tracker.findUser(bc)) {
+				return false; // ends the loop, not the hook
+			}
 			window.chat.addNickname('@' + bc);
 			r = false;
 			return false
