@@ -48,3 +48,14 @@ This plugin was developed in a
 [fork](https://github.com/aqua/ingress-intel-total-conversion) of
 [ingress-intel-total-conversion](https://github.com/iitc-project/ingress-intel-total-conversion),
 which has its history up to 2019. ISC licensed; see [LICENSE](LICENSE).
+
+### LLM Usage
+
+The base plugin for the translator was entirely human-authored.  An LLM was
+later used to address minor bugs and add unit tests.  The state of copyright
+for LLM-involved works is, as of late 2026, uncertain.  The author asserts
+that the plugin itself (plugins/barcode-translator.user.js) is likely eligible
+for copyright (and hence the ISC license) as a predominantly human-written
+work, but the test/deploy scripts may or may not be depending on legal
+developments.
+
