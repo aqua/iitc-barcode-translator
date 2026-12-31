@@ -81,3 +81,13 @@ test('clicking a translated name mentions the barcode', async () => {
   assert.equal(page.runHooks('nicknameClicked', { event: {}, nickname: 'Bill' }), true);
   assert.equal(page.mentions.length, 1);
 });
+
+test('adds no custom jQuery selector and causes no jQuery Migrate warnings', async () => {
+  const page = loadPage({ names });
+  page.$('#randdetails').html(`<tr><td><span class="nickname">${BARCODE}</span></td></tr>`);
+  page.runHooks('portalDetailLoaded', portal({ owner: BARCODE }));
+  page.runHooks('portalDetailsUpdated', {});
+  await page.settle();
+  assert.deepEqual([...page.migrateWarnings], []);
+  assert.equal(page.$.expr.pseudos.isbarcode, undefined);
+});

@@ -36,9 +36,6 @@ window.plugin.barcodeTranslator.backend =
 
 window.plugin.barcodeTranslator.setupCallback = function() {
 	console.log('barcode translator startup');
-	jQuery.expr[':'].isbarcode = function(a, i, m) {
-		return window.plugin.barcodeTranslator.isBarcodeName(jQuery(a).text());
-	};
 	$('<style>').prop("type", "text/css").html(''
     + '.translated-barcode {'
 		+ '  font-style: italic;'
@@ -111,10 +108,9 @@ window.plugin.barcodeTranslator.updateBarcodeModTitle = function(elem) {
 };
 
 window.plugin.barcodeTranslator.updatePortalDetails = function() {
-	var details = $('#randdetails span:isbarcode');
-	var resos = $('#resodetails span:isbarcode');
-	details.each(window.plugin.barcodeTranslator.updateBarcodeSpan);
-	resos.each(window.plugin.barcodeTranslator.updateBarcodeSpan);
+	$('#randdetails span, #resodetails span').filter(function() {
+		return window.plugin.barcodeTranslator.isBarcodeName($(this).text());
+	}).each(window.plugin.barcodeTranslator.updateBarcodeSpan);
 
 	var mods = $('#portaldetails div.mods').find('span[title]');
 	mods.each(window.plugin.barcodeTranslator.updateBarcodeModTitle);
