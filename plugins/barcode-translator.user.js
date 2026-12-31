@@ -45,11 +45,11 @@ window.plugin.barcodeTranslator.setupCallback = function() {
 	window.plugin.barcodeTranslator.awaitingLookup = {};
 	window.plugin.barcodeTranslator.pendingLookup = [];
 	window.plugin.barcodeTranslator.lookupStartTimer = null;
-  addHook('portalDetailLoaded', window.plugin.barcodeTranslator.onPortalDetailLoaded);
-  addHook('publicChatDataAvailable', window.plugin.barcodeTranslator.onPublicChatDataAvailable);
-  addHook('factionChatDataAvailable', window.plugin.barcodeTranslator.onFactionChatDataAvailable);
-	addHook('portalDetailsUpdated', window.plugin.barcodeTranslator.onPortalDetailsUpdated);
-	addHook('nicknameClicked', window.plugin.barcodeTranslator.onNicknameClicked);
+  window.addHook('portalDetailLoaded', window.plugin.barcodeTranslator.onPortalDetailLoaded);
+  window.addHook('publicChatDataAvailable', window.plugin.barcodeTranslator.onPublicChatDataAvailable);
+  window.addHook('factionChatDataAvailable', window.plugin.barcodeTranslator.onFactionChatDataAvailable);
+  window.addHook('portalDetailsUpdated', window.plugin.barcodeTranslator.onPortalDetailsUpdated);
+  window.addHook('nicknameClicked', window.plugin.barcodeTranslator.onNicknameClicked);
 }
 
 window.plugin.barcodeTranslator.startPendingLookups = function() {
