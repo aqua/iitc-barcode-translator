@@ -100,9 +100,9 @@ window.plugin.barcodeTranslator.updateBarcodeModTitle = function(elem) {
 			function(m, p1, offset, string) {
 		var given = window.plugin.barcodeTranslator.barcodes[p1.toLowerCase()];
 		if (!given) {
-			return p1;
+			return m;
 		}
-		return given + ' (barcode ' + p1 + ')';
+		return 'Installed by: ' + given + ' (barcode ' + p1 + ')';
 	});
 	$(this).attr('title', title);
 };

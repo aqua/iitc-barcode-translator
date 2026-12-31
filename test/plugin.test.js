@@ -91,3 +91,16 @@ test('adds no custom jQuery selector and causes no jQuery Migrate warnings', asy
   assert.deepEqual([...page.migrateWarnings], []);
   assert.equal(page.$.expr.pseudos.isbarcode, undefined);
 });
+
+test('translates mod owners in tooltips and keeps the rest of the text', async () => {
+  const page = loadPage({ names });
+  const title = (owner) => `Rare Shield\nInstalled by: ${owner}\nStats:\n+30 Mitigation`;
+  for (const owner of [BARCODE, 'lll', 'Bill']) page.$('<span>').attr('title', title(owner)).appendTo('.mods');
+  page.runHooks('portalDetailLoaded', portal({ mods: [{ owner: BARCODE }] }));
+  await page.settle();
+  page.runHooks('portalDetailsUpdated', {}); // a second pass changes nothing more
+  assert.deepEqual(
+    Array.from(page.$('.mods span').get(), (el) => el.title),
+    [title(`Marmot (barcode ${BARCODE})`), title('lll'), title('Bill')]
+  );
+});
