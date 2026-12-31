@@ -19,7 +19,11 @@ and install `dist/barcode-translator.user.js`.
 
 The plugin sends barcode names it sees on portals you open, and in system
 messages in all comm, to a lookup service that returns the translations.
-Other agent names are not sent.
+Other agent names are not sent.  Locations, portal details, comm message
+contents etc. are not sent, though the barcode agent name would loosely
+imply (in combination with another data source of player locations, e.g.)
+the regions whose portals you viewed. The translation sevice does not
+log the barcodes it translates.
 
 ## Develop
 
