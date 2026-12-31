@@ -1,0 +1,16 @@
+{
+  "name": "iitc-barcode-translator",
+  "description": "IITC plugin that translates barcode-style agent names into memorable ones",
+  "private": true,
+  "license": "ISC",
+  "scripts": {
+    "build": "node build.js",
+    "test": "node build.js && node --test \"test/*.test.js\"",
+    "check": "node build.js && node --check dist/barcode-translator.user.js && node --test \"test/*.test.js\""
+  },
+  "devDependencies": {
+    "jquery": "3.6.0",
+    "jquery-migrate": "3.6.0",
+    "jsdom": "31.3.0"
+  }
+}

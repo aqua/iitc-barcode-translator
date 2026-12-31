@@ -1,0 +1,83 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { loadPage, portal, commLine } = require('./_page');
+
+const BARCODE = 'IlIl1I';
+const LOWER = BARCODE.toLowerCase();
+const names = { [LOWER]: 'Marmot' };
+
+test('sets itself up now if IITC has loaded, otherwise leaves it to IITC', () => {
+  assert.ok(loadPage().plugin.barcodes);
+
+  const page = loadPage({ iitcLoaded: false });
+  assert.equal(page.plugin.barcodes, undefined);
+  assert.equal(page.window.bootPlugins.length, 1);
+  assert.equal(page.window.bootPlugins[0].info.pluginId, 'barcode-translator');
+  page.window.bootPlugins[0]();
+  assert.ok(page.plugin.barcodes);
+});
+
+test('recognizes barcode names', () => {
+  const { plugin } = loadPage();
+  for (const name of ['IlIlI', '11l1', 'i']) assert.equal(plugin.isBarcodeName(name), true, name);
+  for (const name of ['Bill', '', 'Il Il', 'l2l']) assert.equal(plugin.isBarcodeName(name), false, name);
+});
+
+test('looks up each barcode on a portal once and ignores other names', async () => {
+  const page = loadPage({ names });
+  const data = portal({
+    owner: BARCODE,
+    mods: [null, { owner: 'Bill' }, { owner: 'lll' }],
+    resonators: [{ owner: BARCODE }, null, { owner: 'lll' }],
+  });
+  page.runHooks('portalDetailLoaded', data);
+  await page.settle();
+  assert.equal(page.lookups.length, 1);
+  assert.match(page.lookups[0].url, /\/barcodemulti$/);
+  assert.deepEqual(page.lookups[0].agents.sort(), [LOWER, 'lll'].sort());
+
+  // a known name isn't requested again
+  page.runHooks('portalDetailLoaded', portal({ owner: BARCODE }));
+  await page.settle();
+  assert.equal(page.lookups.length, 1);
+});
+
+test('translates owners in the portal details', async () => {
+  const page = loadPage({ names });
+  const span = (name) => `<tr><td><span class="nickname">${name}</span></td></tr>`;
+  page.$('#randdetails').html(span(BARCODE));
+  page.$('#resodetails').html(span(BARCODE) + span('Bill') + span('lll'));
+  page.runHooks('portalDetailLoaded', portal({ owner: BARCODE }));
+  await page.settle();
+
+  const texts = (sel) => Array.from(page.$(sel).get(), (el) => el.textContent);
+  assert.deepEqual(texts('#randdetails span'), ['Marmot']);
+  assert.deepEqual(texts('#resodetails span'), ['Marmot', 'Bill', 'lll']);
+  assert.match(page.$('#randdetails span').attr('title'), new RegExp(LOWER));
+
+  // the sidebar is re-rendered with the original name
+  page.$('#randdetails').html(span(BARCODE));
+  page.runHooks('portalDetailsUpdated', {});
+  assert.deepEqual(texts('#randdetails span'), ['Marmot']);
+});
+
+test('translates player tracker marker titles', async () => {
+  const page = loadPage({ names });
+  page.$('body').append(`<img class="leaflet-marker-icon" title="${BARCODE}, 5m ago">`);
+  page.runHooks('publicChatDataAvailable', { result: [commLine(BARCODE)] });
+  await page.settle();
+  assert.equal(page.$('.leaflet-marker-icon').attr('title'), `Marmot (from barcode ${BARCODE}), 5m ago`);
+});
+
+test('clicking a translated name mentions the barcode', async () => {
+  const page = loadPage({ names });
+  page.runHooks('portalDetailLoaded', portal({ owner: BARCODE }));
+  await page.settle();
+  assert.equal(page.runHooks('nicknameClicked', { event: {}, nickname: 'Marmot' }), false);
+  assert.deepEqual(page.mentions, ['@' + LOWER]);
+
+  assert.equal(page.runHooks('nicknameClicked', { event: {}, nickname: 'Bill' }), true);
+  assert.equal(page.mentions.length, 1);
+});
