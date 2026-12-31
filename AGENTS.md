@@ -17,3 +17,6 @@ This repo holds one IITC plugin. Read README.md for how to build and test it.
 - Tests run the built file in jsdom (`test/_page.js`) and must stay offline.
   Never test against the live Intel site, and never run `deploy.sh`; the
   maintainer does both.
+- Greasemonkey et al may require a version change to update the plugin; you
+  should generally update @version in the header in a monotonically-increasing
+  form anytime a releaseable change is prepared.

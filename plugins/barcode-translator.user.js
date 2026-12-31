@@ -2,7 +2,7 @@
 // @id             iitc-plugin-barcode-translator@breunigs
 // @name           IITC plugin: translate barcode agent names
 // @category       Info
-// @version        1.1.0
+// @version        1.1.1
 // @namespace      https://github.com/jonatkins/ingress-intel-total-conversion
 // @updateURL      https://storage.googleapis.com/gapcorner-public/barcode-translator.meta.js
 // @downloadURL    https://storage.googleapis.com/gapcorner-public/barcode-translator.user.js
