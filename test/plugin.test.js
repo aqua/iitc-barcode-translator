@@ -82,8 +82,9 @@ test('clicking a translated name mentions the barcode', async () => {
   assert.equal(page.mentions.length, 1);
 });
 
-test('adds no custom jQuery selector and causes no jQuery Migrate warnings', async () => {
-  const page = loadPage({ names });
+// Migrate only reports custom selectors with several arguments on jQuery 3.7+.
+for (const jquery of ['jquery', 'jquery-3.7']) test(`causes no jQuery Migrate warnings (${jquery})`, async () => {
+  const page = loadPage({ names, jquery });
   page.$('#randdetails').html(`<tr><td><span class="nickname">${BARCODE}</span></td></tr>`);
   page.runHooks('portalDetailLoaded', portal({ owner: BARCODE }));
   page.runHooks('portalDetailsUpdated', {});

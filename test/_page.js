@@ -20,14 +20,15 @@ const BODY = `
   <div id="chatall"></div><div id="chatfaction"></div><div id="chatalerts"></div>`;
 
 // names: what the fake backend knows, as { lowercase barcode: given name }
-function loadPage({ names = {}, iitcLoaded = true } = {}) {
+// jquery: the npm package to use, 'jquery' (3.6) or 'jquery-3.7'
+function loadPage({ names = {}, iitcLoaded = true, jquery = 'jquery' } = {}) {
   const dom = new JSDOM(`<!DOCTYPE html><html><head></head><body>${BODY}</body></html>`, {
     url: 'https://intel.ingress.com/',
     runScripts: 'dangerously',
     virtualConsole: new VirtualConsole(), // keep page output out of the test log
   });
   const { window } = dom;
-  window.eval(read(require.resolve('jquery/dist/jquery.js')));
+  window.eval(read(require.resolve(`${jquery}/dist/jquery.js`)));
   window.eval(read(require.resolve('jquery-migrate/dist/jquery-migrate.js')));
   const $ = window.$;
 
